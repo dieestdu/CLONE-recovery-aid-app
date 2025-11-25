@@ -204,7 +204,8 @@ if st.button("Get Recovery Advice"):
                         "2. Provide the best mobility or stability exercise for immediate relief: name and explain it with clear instructions (e.g., 'Hip flexor stretch'). Include sets, reps, and a video link if applicable.\n"
                         "Preventive Strategies:\n"
                         "1. Suggest an additional actionable step (e.g., regression, activation, or deloading strategies) tailored to the user's input.\n"
-                        "2. Suggest a strength or stability exercise addressing the root cause: name and explain it with sets, reps, and an explanation of how it prevents future injuries. Include a video link if applicable."
+                        "2. Suggest a strength or stability exercise addressing the root cause: name and explain it with sets, reps, and an explanation of how it prevents future injuries. Include a video link if applicable.\n"
+			"3.Provide guidance on improving movement mechanics or technique for long-term prevention, with examples or regressions as necessary.\n"
                     )
                 },
                 {
@@ -234,3 +235,4 @@ if st.button("Get Recovery Advice"):
         st.write(advice)
     except Exception as e:
         st.error(f"Error communicating with OpenAI API: {e}")
+
