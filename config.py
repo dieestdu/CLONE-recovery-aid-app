@@ -206,17 +206,42 @@ class Config:
         "Other"
     ]
     
+    # Activity Context (what caused pain)
+    ACTIVITY_CONTEXT = [
+        "Strength training (squats, deadlifts, bench press, etc.)",
+        "Running or jogging",
+        "Sports activity (tennis, football, basketball, etc.)",
+        "Sudden movement or twist",
+        "Repetitive activity (typing, lifting, etc.)",
+        "No specific activity - gradual onset",
+        "Other"
+    ]
+    
     # Relief Methods
     RELIEF_METHODS = [
         "Rest",
         "Ice/Heat",
         "Stretching",
         "Massage",
+        "Reduced intensity/volume",
         "Anti-inflammatories",
         "Nothing tried yet"
     ]
     
-    # Red Flags (symptoms requiring immediate medical attention)
+    # Red Flag Symptoms (requiring immediate attention)
+    RED_FLAG_SYMPTOMS = [
+        "No",
+        "Severe swelling (hot, red, rapidly increasing)",
+        "Complete inability to bear weight",
+        "Persistent numbness, tingling, or loss of sensation",
+        "Fever, chills, or systemic symptoms",
+        "Recent significant trauma",
+        "Pain worsening despite rest",
+        "Neurological symptoms (weakness, coordination issues)",
+        "Other unusual symptoms"
+    ]
+    
+    # Old RED_FLAGS for backward compatibility
     RED_FLAGS = [
         "No",
         "Sudden, severe swelling",
