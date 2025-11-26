@@ -356,37 +356,13 @@ if advice:
         </div>
         """, unsafe_allow_html=True)
     
-    # Immediate Recovery Steps
-    st.markdown("### 🎯 Immediate Recovery Steps")
-    st.markdown("Start with these exercises and interventions:")
+    # Display full AI recommendations with all details
+    st.markdown("### 🏥 Your Recovery Recommendations")
     
-    for i, step in enumerate(advice.immediate_steps, 1):
-        st.markdown(f"**Step {i}:**")
-        st.markdown(step)
-        st.markdown("")  # Add spacing
+    # Show the complete AI response with formatting
+    st.markdown(advice.raw_response)
     
     st.markdown("---")
-    
-    # Preventive Strategies
-    st.markdown("### 🛡️ Prevention Strategies")
-    st.markdown("Follow these steps to prevent future injuries:")
-    
-    for i, strategy in enumerate(advice.preventive_strategies, 1):
-        st.markdown(f"**Strategy {i}:**")
-        st.markdown(strategy)
-        st.markdown("")  # Add spacing
-    
-    st.markdown("---")
-    
-    # Movement Guidance (if available)
-    if advice.movement_guidance:
-        st.markdown("### 🏃 Movement Mechanics Guidance")
-        st.info(advice.movement_guidance)
-        st.markdown("---")
-    
-    # Full response (expandable)
-    with st.expander("📄 View Complete AI Response"):
-        st.markdown(advice.raw_response)
     
     # Success message
     st.markdown("""
