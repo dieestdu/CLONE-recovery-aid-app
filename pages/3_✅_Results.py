@@ -370,14 +370,23 @@ if advice:
             if match:
                 reason_text = match.group(1).strip()
         
-        st.markdown(f"""
+        # Build warning HTML
+        warning_html = f"""
         <div class="urgent-warning">
             <h3>⚕️ Professional Consultation Recommended</h3>
             <p><strong>Urgency Level:</strong> {advice.referral_urgency}</p>
-            {f"<p><strong>Reason:</strong> {reason_text}</p>" if reason_text else ""}
-            <p>{"While the recommendations below can help, we advise" if not reason_text else "We advise"} consulting a healthcare professional for proper evaluation.</p>
+        """
+        
+        if reason_text:
+            warning_html += f"<p><strong>Reason:</strong> {reason_text}</p>"
+        
+        warning_html += """
+            <p>We advise consulting a healthcare professional for proper evaluation.</p>
         </div>
-        """, unsafe_allow_html=True)
+        """
+        
+        st.markdown(warning_html, unsafe_allow_html=True)
+        st.markdown("---")
     
     # Display full AI recommendations with all details
     st.markdown("### 🏥 Your Recovery Recommendations")
