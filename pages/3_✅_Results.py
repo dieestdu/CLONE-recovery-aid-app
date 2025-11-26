@@ -117,6 +117,17 @@ if is_emergency:
 # Display symptom summary
 st.markdown("### 📋 Your Symptom Summary")
 
+# User Profile Section (NEW)
+name = get_form_data('name')
+st.markdown(f"""
+<div class="symptom-card">
+    <h4>👤 User Profile</h4>
+    <p>{f"<strong>{name}</strong>, " if name else ""}{get_form_data('age', '?')} years old, {get_form_data('gender', 'Not specified')}</p>
+    <p><strong>Training:</strong> {get_form_data('primary_exercise', 'Not specified')}</p>
+    <p><strong>Experience:</strong> {get_form_data('training_years', 'Not specified')} | <strong>Frequency:</strong> {get_form_data('weekly_frequency', 'Not specified')}</p>
+</div>
+""", unsafe_allow_html=True)
+
 col1, col2 = st.columns(2)
 
 with col1:
@@ -124,21 +135,26 @@ with col1:
     <div class="symptom-card">
         <h4>Affected Area</h4>
         <p><strong>{get_form_data('body_part', 'Not specified')}</strong></p>
-        {f"<p>Specific area: {get_form_data('specific_part')}</p>" if get_form_data('specific_part') else ""}
+        {f"<p>Specific: {get_form_data('specific_part')}</p>" if get_form_data('specific_part') else ""}
+        <p><strong>Side:</strong> {get_form_data('pain_side', 'Not specified')}</p>
         
-        <h4>Pain Type</h4>
+        <h4>Pain Character</h4>
         <p>{', '.join(get_form_data('pain_types', [])) if get_form_data('pain_types') else 'Not specified'}</p>
         
         <h4>Severity</h4>
         <p><strong>{get_form_data('pain_severity', '?')}/10</strong></p>
+        
+        <h4>Progression</h4>
+        <p>{get_form_data('pain_progression', 'Not specified')}</p>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
     st.markdown(f"""
     <div class="symptom-card">
-        <h4>Onset</h4>
+        <h4>Onset & Timing</h4>
         <p>{get_form_data('pain_duration', 'Not specified')}</p>
+        <p><em>{', '.join(get_form_data('pain_occurrence', [])) if get_form_data('pain_occurrence') else 'Not specified'}</em></p>
         
         <h4>Activity Context</h4>
         <p>{get_form_data('activity_context', 'Not specified')}</p>
@@ -149,29 +165,84 @@ with col2:
     </div>
     """, unsafe_allow_html=True)
 
+# Pain Modifiers & Triggers Section (NEW)
+col3, col4 = st.columns(2)
+
+with col3:
+    pain_worse = get_form_data('pain_worse_with', [])
+    if pain_worse:
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>⬆️ Makes Pain Worse</h4>
+            <p>{', '.join(pain_worse)}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+with col4:
+    pain_better = get_form_data('pain_better_with', [])
+    if pain_better:
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>⬇️ Makes Pain Better</h4>
+            <p>{', '.join(pain_better)}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+# Movement Triggers (NEW)
+movement_triggers = get_form_data('movement_triggers', [])
+if movement_triggers:
+    st.markdown(f"""
+    <div class="symptom-card">
+        <h4>🎯 Specific Movement Triggers</h4>
+        <p>{', '.join(movement_triggers)}</p>
+    </div>
+    """, unsafe_allow_html=True)
+
 st.markdown("---")
 
 # Generate AI recommendations if not already done
 if not st.session_state.get("recovery_advice"):
     with st.spinner("🤖 Analyzing your symptoms and generating personalized recommendations..."):
         try:
-            # Build UserSymptoms model
+            # Build UserSymptoms model with all enhanced fields
             symptoms = UserSymptoms(
+                # User Profile
+                name=get_form_data('name'),
+                gender=get_form_data('gender'),
+                age=get_form_data('age'),
+                primary_exercise=get_form_data('primary_exercise'),
+                training_years=get_form_data('training_years'),
+                weekly_frequency=get_form_data('weekly_frequency'),
+                
+                # Body Part & Pain Location
                 body_part=get_form_data('body_part'),
                 specific_part=get_form_data('specific_part'),
+                pain_side=get_form_data('pain_side'),
                 pain_types=get_form_data('pain_types', []),
                 clicking_with_pain=get_form_data('clicking_with_pain'),
+                
+                # Pain Details & Modifiers
                 pain_severity=get_form_data('pain_severity', 5),
                 pain_occurrence=get_form_data('pain_occurrence', []),
                 pain_duration=get_form_data('pain_duration'),
                 other_pain_occurrence=get_form_data('other_pain_occurrence'),
+                pain_worse_with=get_form_data('pain_worse_with', []),
+                pain_better_with=get_form_data('pain_better_with', []),
+                pain_progression=get_form_data('pain_progression'),
+                
+                # Movement & Activity
                 activity_context=get_form_data('activity_context'),
                 activity_description=get_form_data('activity_description'),
+                movement_triggers=get_form_data('movement_triggers', []),
+                
+                # Relief & Impact
                 relief_methods=get_form_data('relief_methods', []),
                 relief_effectiveness=get_form_data('relief_effectiveness'),
                 pain_localization=get_form_data('pain_localization'),
                 doms_improvement=get_form_data('doms_improvement'),
                 functional_impact=get_form_data('functional_impact'),
+                
+                # Red Flags & History
                 red_flags=get_form_data('red_flags', []),
                 other_red_flags=get_form_data('other_red_flags'),
                 previous_injuries=get_form_data('previous_injuries'),
