@@ -31,6 +31,111 @@ class Config:
     ENABLE_PAYMENT = os.getenv("ENABLE_PAYMENT", "false").lower() == "true"
     ENABLE_ANALYTICS = os.getenv("ENABLE_ANALYTICS", "false").lower() == "true"
     
+    # User Demographics & Training History
+    GENDERS = ["Male", "Female"]
+    
+    PRIMARY_EXERCISE_TYPES = [
+        "No training",
+        "General fitness",
+        "Strength training (powerlifting, bodybuilding)",
+        "Endurance sports (running, cycling, swimming)",
+        "Sport-specific training (tennis, football, basketball, etc.)",
+        "Other"
+    ]
+    
+    TRAINING_YEARS = [
+        "Less than 6 months",
+        "6 months – 1 year",
+        "1–3 years",
+        "3+ years"
+    ]
+    
+    WEEKLY_FREQUENCY = [
+        "1–2 times",
+        "3–4 times",
+        "5+ times"
+    ]
+    
+    # Pain Specificity
+    PAIN_SIDES = [
+        "Unilateral - Left",
+        "Unilateral - Right", 
+        "Bilateral (both sides)"
+    ]
+    
+    # Pain Modifiers
+    PAIN_WORSE_WITH = [
+        "Repetitive movements",
+        "Heavy loads",
+        "Sudden movements",
+        "Sitting for long periods",
+        "Standing for long periods",
+        "Lying down",
+        "First thing in morning",
+        "End of day",
+        "Cold weather",
+        "Other"
+    ]
+    
+    PAIN_BETTER_WITH = [
+        "Warm-up",
+        "Stretching",
+        "Load reduction",
+        "Rest",
+        "Movement/activity",
+        "Heat application",
+        "Ice application",
+        "Massage",
+        "Other"
+    ]
+    
+    PAIN_PROGRESSION = [
+        "Gradually increasing",
+        "Staying the same",
+        "Improving"
+    ]
+    
+    # Adaptive Movement Triggers by Body Region
+    LOWER_BODY_TRIGGERS = [
+        "Squatting",
+        "Lunging",
+        "Jumping",
+        "Running",
+        "Walking uphill",
+        "Walking downhill",
+        "Bending forward",
+        "Stairs (ascending)",
+        "Stairs (descending)",
+        "Single-leg movements",
+        "Cutting/pivoting"
+    ]
+    
+    UPPER_BODY_TRIGGERS = [
+        "Pressing movements (bench press, overhead press)",
+        "Pulling movements (pull-ups, rows)",
+        "Rotational movements (throwing, swinging)",
+        "Overhead movements",
+        "Repetitive typing/mouse use",
+        "Carrying heavy objects",
+        "Reaching behind back"
+    ]
+    
+    SPINE_TRIGGERS = [
+        "Bending forward",
+        "Twisting/rotation",
+        "Lifting from ground",
+        "Sitting for long periods",
+        "Standing for long periods",
+        "Reaching overhead",
+        "Carrying asymmetric loads",
+        "Coughing/sneezing"
+    ]
+    
+    # Body part categorization for adaptive triggers
+    LOWER_BODY_PARTS = ["Knee", "Hip/Groin", "Ankle", "Thigh/Hamstring", "Glutes", "Lower Leg/Calf", "Foot"]
+    UPPER_BODY_PARTS = ["Shoulder", "Arm/Bicep/Tricep", "Elbow", "Wrist", "Hand/Finger", "Upper Back"]
+    SPINE_PARTS = ["Lower Back", "Neck", "Mid Back"]
+    
     # Free Assessment Limit
     FREE_ASSESSMENT_LIMIT = 1
     
