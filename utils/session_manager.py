@@ -129,42 +129,61 @@ def get_progress_percentage(total_steps: int = 5) -> float:
 def validate_step_data(step: int) -> tuple[bool, str]:
     """
     Validate that required data for a step is filled.
-    Returns (is_valid, error_message).
+    Returns (is_valid, list_of_missing_fields).
     """
     form_data = st.session_state.get("form_data", {})
+    missing_fields = []
     
     if step == 1:
-        # Screen 1: Body part, pain type
-        if not form_data.get("body_part"):
-            return False, "Please select a body part."
-        if not form_data.get("pain_types") or len(form_data.get("pain_types", [])) == 0:
-            return False, "Please select at least one pain type."
+        # Screen 1: User Profile
+        if not form_data.get("gender"):
+            missing_fields.append("gender")
+        if not form_data.get("age"):
+            missing_fields.append("age")
+        if not form_data.get("primary_exercise"):
+            missing_fields.append("primary exercise type")
+        if not form_data.get("training_years"):
+            missing_fields.append("training duration")
+        if not form_data.get("weekly_frequency"):
+            missing_fields.append("weekly frequency")
     
     elif step == 2:
-        # Screen 2: Severity, timing
-        if not form_data.get("pain_duration"):
-            return False, "Please specify when the pain started."
-        if not form_data.get("pain_occurrence") or len(form_data.get("pain_occurrence", [])) == 0:
-            return False, "Please select when the pain occurs."
+        # Screen 2: Body part, pain location & type
+        if not form_data.get("body_part"):
+            missing_fields.append("body part")
+        if not form_data.get("pain_side"):
+            missing_fields.append("pain side (left/right/bilateral)")
+        if not form_data.get("pain_types") or len(form_data.get("pain_types", [])) == 0:
+            missing_fields.append("pain type")
     
     elif step == 3:
-        # Screen 3: Activity context
-        if not form_data.get("activity_context"):
-            return False, "Please select the activity that caused the discomfort."
+        # Screen 3: Pain details & modifiers
+        if not form_data.get("pain_duration"):
+            missing_fields.append("when pain started")
+        if not form_data.get("pain_occurrence") or len(form_data.get("pain_occurrence", [])) == 0:
+            missing_fields.append("when pain occurs")
+        if not form_data.get("pain_progression"):
+            missing_fields.append("pain progression")
     
     elif step == 4:
-        # Screen 4: Relief and impact
-        if not form_data.get("pain_localization"):
-            return False, "Please specify if the pain is localized or generalized."
-        if not form_data.get("functional_impact"):
-            return False, "Please select how the pain affects your activities."
-    
+        # Screen 4: Movement & activity context
+        if not form_data.get("activity_context"):
+            missing_fields.append("activity that caused discomfort")
+   
     elif step == 5:
-        # Screen 5: Red flags and history
-        if not form_data.get("previous_injuries"):
-            return False, "Please indicate if you've had similar injuries before."
+        # Screen 5: Relief and impact
+        if not form_data.get("pain_localization"):
+            missing_fields.append("pain localization type")
+        if not form_data.get("functional_impact"):
+            missing_fields.append("functional impact")
     
-    return True, ""
+    elif step == 6:
+        # Screen 6: Red flags and history
+        if not form_data.get("previous_injuries"):
+            missing_fields.append("previous injury history")
+    
+    is_valid = len(missing_fields) == 0
+    return is_valid, missing_fields
 
 
 def cache_ai_response(input_hash: str, response: str):
