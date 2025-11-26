@@ -167,42 +167,69 @@ def call_openai_api(
 def parse_ai_response(response_text: str, has_red_flags: bool) -> RecoveryAdvice:
     """
     Parse AI response into structured RecoveryAdvice model.
-    This is a simple parser - can be enhanced with more sophisticated NLP.
+    Enhanced parsing to handle various response formats.
     """
-    # Simple section extraction (can be improved)
+    import re
+    
     immediate_steps = []
     preventive_strategies = []
     movement_guidance = None
     
-    # Split by sections
-    sections = response_text.split("**")
+    # Try to extract Immediate Recovery Steps
+    immediate_match = re.search(
+        r'Immediate Recovery Steps?:?\s*\n(.*?)(?=Preventive|Movement|$)',
+        response_text,
+        re.DOTALL | re.IGNORECASE
+    )
+    if immediate_match:
+        content = immediate_match.group(1).strip()
+        # Extract numbered items (1., 2., etc.)
+        steps = re.findall(r'^\s*\d+\.\s*(.+?)(?=\n\s*\d+\.|\Z)', content, re.MULTILINE | re.DOTALL)
+        immediate_steps = [step.strip().replace('\n', ' ') for step in steps if step.strip()]
     
-    for i, section in enumerate(sections):
-        section_lower = section.lower()
-        
-        if "immediate recovery" in section_lower:
-            # Extract next section content
-            if i + 1 < len(sections):
-                content = sections[i + 1].strip()
-                immediate_steps = [line.strip() for line in content.split("\n") if line.strip() and line.strip()[0].isdigit()]
-        
-        elif "preventive" in section_lower:
-            if i + 1 < len(sections):
-                content = sections[i + 1].strip()
-                preventive_strategies = [line.strip() for line in content.split("\n") if line.strip() and line.strip()[0].isdigit()]
-        
-        elif "movement" in section_lower or "mechanics" in section_lower:
-            if i + 1 < len(sections):
-                movement_guidance = sections[i + 1].strip()
+    # Try to extract Preventive Strategies
+    preventive_match = re.search(
+        r'Preventive Strategies?:?\s*\n(.*?)(?=Movement|$)',
+        response_text,
+        re.DOTALL | re.IGNORECASE
+    )
+    if preventive_match:
+        content = preventive_match.group(1).strip()
+        strategies = re.findall(r'^\s*\d+\.\s*(.+?)(?=\n\s*\d+\.|\Z)', content, re.MULTILINE | re.DOTALL)
+        preventive_strategies = [strategy.strip().replace('\n', ' ') for strategy in strategies if strategy.strip()]
     
-    # Fallback: if parsing failed, use entire response
+    # Extract Movement Guidance if present
+    movement_match = re.search(
+        r'Movement.*?Guidance:?\s*\n(.*?)$',
+        response_text,
+        re.DOTALL | re.IGNORECASE
+    )
+    if movement_match:
+        movement_guidance = movement_match.group(1).strip()
+    
+    # Fallback: if parsing failed, try alternative patterns
+    if not immediate_steps:
+        # Try looking for any numbered list in first half
+        first_half = response_text[:len(response_text)//2]
+        steps = re.findall(r'^\s*\d+\.\s*(.+?)$', first_half, re.MULTILINE)
+        if steps:
+            immediate_steps = [s.strip() for s in steps[:2]]
+    
+    if not preventive_strategies:
+        # Try looking for numbered list in second half
+        second_half = response_text[len(response_text)//2:]
+        strategies = re.findall(r'^\s*\d+\.\s*(.+?)$', second_half, re.MULTILINE)
+        if strategies:
+            preventive_strategies = [s.strip() for s in strategies[:2]]
+    
+    # Last resort: if still empty, use fallback messages
     if not immediate_steps:
         immediate_steps = ["See full response below for detailed recommendations."]
     if not preventive_strategies:
         preventive_strategies = ["See full response below for prevention strategies."]
     
     # Determine if professional referral is needed
-    professional_referral = has_red_flags or "see a professional" in response_text.lower()
+    professional_referral = has_red_flags or "see a professional" in response_text.lower() or "consult" in response_text.lower()
     referral_urgency = None
     
     if professional_referral:

@@ -198,6 +198,89 @@ if movement_triggers:
     </div>
     """, unsafe_allow_html=True)
 
+# Additional Details - ALL written inputs
+st.markdown("### 📝 Additional Details")
+
+col5, col6 = st.columns(2)
+
+with col5:
+    # Relief methods attempted
+    relief_methods = get_form_data('relief_methods', [])
+    if relief_methods:
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>💊 Relief Methods Tried</h4>
+            <p>{', '.join(relief_methods)}</p>
+            {f"<p><strong>Effectiveness:</strong> {get_form_data('relief_effectiveness')}</p>" if get_form_data('relief_effectiveness') else ""}
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # Pain localization (DOMS check)
+    pain_loc = get_form_data('pain_localization')
+    if pain_loc:
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>📍 Pain Pattern</h4>
+            <p>{pain_loc}</p>
+            {f"<p><em>{get_form_data('doms_improvement')}</em></p>" if get_form_data('doms_improvement') and get_form_data('doms_improvement') != "Not applicable" else ""}
+        </div>
+        """, unsafe_allow_html=True)
+
+with col6:
+    # Red flags
+    red_flags = get_form_data('red_flags', [])
+    if red_flags and red_flags != ['No']:
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>🚨 Red Flag Symptoms</h4>
+            <p>{', '.join(red_flags)}</p>
+            {f"<p><em>{get_form_data('other_red_flags')}</em></p>" if get_form_data('other_red_flags') else ""}
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # Previous injuries
+    prev_inj = get_form_data('previous_injuries')
+    if prev_inj == "Yes":
+        injury_details = get_form_data('injury_details')
+        st.markdown(f"""
+        <div class="symptom-card">
+            <h4>📅 Previous Injuries</h4>
+            <p>{injury_details if injury_details else "Yes, similar issues before"}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+# Written text inputs expandable section
+with st.expander("📄 View All Written Input Details"):
+    details_to_show = []
+    
+    # Collect all "Other" text fields
+    if get_form_data('other_exercise'):
+        details_to_show.append(f"**Other Exercise Type:** {get_form_data('other_exercise')}")
+    if get_form_data('other_pain_occurrence'):
+        details_to_show.append(f"**Other Pain Timing:** {get_form_data('other_pain_occurrence')}")
+    if get_form_data('other_pain_worse'):
+        details_to_show.append(f"**Other Pain Aggravator:** {get_form_data('other_pain_worse')}")
+    if get_form_data('other_pain_better'):
+        details_to_show.append(f"**Other Pain Reliever:** {get_form_data('other_pain_better')}")
+    if get_form_data('other_activity'):
+        details_to_show.append(f"**Other Activity:** {get_form_data('other_activity')}")
+    if get_form_data('activity_description'):
+        details_to_show.append(f"**Activity Description:** {get_form_data('activity_description')}")
+    if get_form_data('other_movement_trigger'):
+        details_to_show.append(f"**Other Movement Trigger:** {get_form_data('other_movement_trigger')}")
+    if get_form_data('other_relief'):
+        details_to_show.append(f"**Other Relief Method:** {get_form_data('other_relief')}")
+    if get_form_data('other_red_flags'):
+        details_to_show.append(f"**Other Red Flag Symptoms:** {get_form_data('other_red_flags')}")
+    if get_form_data('additional_notes'):
+        details_to_show.append(f"**Additional Notes:** {get_form_data('additional_notes')}")
+    
+    if details_to_show:
+        for detail in details_to_show:
+            st.markdown(detail)
+    else:
+        st.info("No additional written details provided.")
+
 st.markdown("---")
 
 # Generate AI recommendations if not already done
@@ -293,8 +376,9 @@ if advice:
     st.markdown("Start with these exercises and interventions:")
     
     for i, step in enumerate(advice.immediate_steps, 1):
-        with st.expander(f"Step {i}: {step.split(':')[0] if ':' in step else f'Action {i}'}", expanded=(i == 1)):
-            st.markdown(step)
+        st.markdown(f"**Step {i}:**")
+        st.markdown(step)
+        st.markdown("")  # Add spacing
     
     st.markdown("---")
     
@@ -303,8 +387,9 @@ if advice:
     st.markdown("Follow these steps to prevent future injuries:")
     
     for i, strategy in enumerate(advice.preventive_strategies, 1):
-        with st.expander(f"Strategy {i}: {strategy.split(':')[0] if ':' in strategy else f'Prevention {i}'}", expanded=False):
-            st.markdown(strategy)
+        st.markdown(f"**Strategy {i}:**")
+        st.markdown(strategy)
+        st.markdown("")  # Add spacing
     
     st.markdown("---")
     
