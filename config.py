@@ -107,7 +107,8 @@ class Config:
         "Stairs (ascending)",
         "Stairs (descending)",
         "Single-leg movements",
-        "Cutting/pivoting"
+        "Cutting/pivoting",
+        "Other"
     ]
     
     UPPER_BODY_TRIGGERS = [
@@ -117,7 +118,8 @@ class Config:
         "Overhead movements",
         "Repetitive typing/mouse use",
         "Carrying heavy objects",
-        "Reaching behind back"
+        "Reaching behind back",
+        "Other"
     ]
     
     SPINE_TRIGGERS = [
@@ -128,7 +130,8 @@ class Config:
         "Standing for long periods",
         "Reaching overhead",
         "Carrying asymmetric loads",
-        "Coughing/sneezing"
+        "Coughing/sneezing",
+        "Other"
     ]
     
     # Body part categorization for adaptive triggers

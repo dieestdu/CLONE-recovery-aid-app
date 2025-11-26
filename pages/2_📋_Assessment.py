@@ -314,6 +314,15 @@ elif current_step == 2:
             help="Select the specific movements that reproduce or worsen your pain"
         )
         update_form_data("movement_triggers", movement_triggers)
+        
+        # Other movement trigger
+        if "Other" in movement_triggers:
+            other_movement = st.text_input(
+                "Please specify other movements:",
+                value=get_form_data("other_movement_trigger", ""),
+                key="other_movement_trigger_text"
+            )
+            update_form_data("other_movement_trigger", other_movement)
 
 # =============================================================================
 # SCREEN 3: PAIN DETAILS & MODIFIERS (ENHANCED)
