@@ -26,7 +26,7 @@ st.set_page_config(
 # Initialize session
 initialize_session_state()
 
-# Scroll to top on each step change - use current_step as key to force re-render
+# Scroll to top on each step change - embed step number for uniqueness
 import streamlit.components.v1 as components
 current_step = get_current_step()
 components.html(
@@ -37,10 +37,9 @@ components.html(
             body.scrollTop = 0;
         }}
     </script>
-    <!-- Step: {current_step} -->
+    <!-- Scroll to top for step {current_step} -->
     """,
-    height=0,
-    key=f"scroll_top_{current_step}"
+    height=0
 )
 
 # Custom CSS
