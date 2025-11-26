@@ -26,12 +26,18 @@ st.set_page_config(
 # Initialize session
 initialize_session_state()
 
-# Scroll to top on page load
-st.markdown("""
-<script>
-    window.parent.document.querySelector('section.main').scrollTo(0, 0);
-</script>
-""", unsafe_allow_html=True)
+# Scroll to top - more robust approach
+import streamlit.components.v1 as components
+components.html(
+    """
+    <script>
+        var body = window.parent.document.querySelector(".main");
+        console.log(body);
+        body.scrollTop = 0;
+    </script>
+    """,
+    height=0,
+)
 
 # Custom CSS
 st.markdown("""
