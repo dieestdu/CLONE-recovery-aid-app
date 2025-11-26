@@ -361,11 +361,21 @@ advice = st.session_state.recovery_advice
 if advice:
     # Professional referral warning (if needed)
     if advice.professional_referral:
+        # Extract the reason from raw response if it's Option 2 format
+        reason_text = ""
+        if "because" in advice.raw_response.lower():
+            # Try to extract the explanation after "because"
+            import re
+            match = re.search(r'because\s+(.+?)(?=\.|They will|$)', advice.raw_response, re.IGNORECASE | re.DOTALL)
+            if match:
+                reason_text = match.group(1).strip()
+        
         st.markdown(f"""
         <div class="urgent-warning">
             <h3>⚕️ Professional Consultation Recommended</h3>
             <p><strong>Urgency Level:</strong> {advice.referral_urgency}</p>
-            <p>While the recommendations below can help, we advise consulting a healthcare professional for proper evaluation.</p>
+            {f"<p><strong>Reason:</strong> {reason_text}</p>" if reason_text else ""}
+            <p>{"While the recommendations below can help, we advise" if not reason_text else "We advise"} consulting a healthcare professional for proper evaluation.</p>
         </div>
         """, unsafe_allow_html=True)
     

@@ -26,17 +26,21 @@ st.set_page_config(
 # Initialize session
 initialize_session_state()
 
-# Scroll to top - more robust approach
+# Scroll to top on each step change - use current_step as key to force re-render
 import streamlit.components.v1 as components
+current_step = get_current_step()
 components.html(
-    """
+    f"""
     <script>
         var body = window.parent.document.querySelector(".main");
-        console.log(body);
-        body.scrollTop = 0;
+        if (body) {{
+            body.scrollTop = 0;
+        }}
     </script>
+    <!-- Step: {current_step} -->
     """,
     height=0,
+    key=f"scroll_top_{current_step}"
 )
 
 # Custom CSS
@@ -65,8 +69,7 @@ st.markdown("""
 # Header
 st.title("📋 Recovery Assessment")
 
-# Progress Bar
-current_step = get_current_step()
+# Progress Bar (current_step already retrieved above for scroll)
 total_steps = 6  # 🔄 Updated from 5 to 6 screens
 progress = get_progress_percentage(total_steps)
 
