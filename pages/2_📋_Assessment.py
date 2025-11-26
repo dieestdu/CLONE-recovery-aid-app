@@ -300,11 +300,16 @@ elif current_step == 2:
         movement_trigger_options = Config.LOWER_BODY_TRIGGERS + Config.UPPER_BODY_TRIGGERS
         trigger_category = "general"
     
+    
     if movement_trigger_options:
+        # Filter saved triggers to only include those valid for current body part
+        saved_triggers = get_form_data("movement_triggers", [])
+        valid_defaults = [t for t in saved_triggers if t in movement_trigger_options]
+        
         movement_triggers = st.multiselect(
             f"**Which {trigger_category} movements specifically cause pain?** (Select all that apply)",
             options=movement_trigger_options,
-            default=get_form_data("movement_triggers", []),
+            default=valid_defaults,
             key="movement_triggers_select",
             help="Select the specific movements that reproduce or worsen your pain"
         )
