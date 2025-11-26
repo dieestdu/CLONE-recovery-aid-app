@@ -115,88 +115,73 @@ if is_emergency:
     st.markdown("---")
 
 # Display symptom summary
-st.markdown("### 📋 Your Symptom Summary")
+st.markdown("### 📋 Assessment Summary")
 
-# User Profile Section (NEW)
+# Consolidated summary in single card
+summary_parts = []
+
+# User profile
 name = get_form_data('name')
-st.markdown(f"""
-<div class="symptom-card">
-    <h4>👤 User Profile</h4>
-    <p>{f"<strong>{name}</strong>, " if name else ""}{get_form_data('age', '?')} years old, {get_form_data('gender', 'Not specified')}</p>
-    <p><strong>Training:</strong> {get_form_data('primary_exercise', 'Not specified')}</p>
-    <p><strong>Experience:</strong> {get_form_data('training_years', 'Not specified')} | <strong>Frequency:</strong> {get_form_data('weekly_frequency', 'Not specified')}</p>
-</div>
-""", unsafe_allow_html=True)
+user_line = f"{name}, " if name else ""
+user_line += f"{get_form_data('age', '?')} years old, {get_form_data('gender', 'Not specified')}"
+if get_form_data('primary_exercise') != 'No training':
+    user_line += f" | {get_form_data('primary_exercise')} ({get_form_data('training_years', 'N/A')}, {get_form_data('weekly_frequency', 'N/A')})"
+summary_parts.append(f"**User:** {user_line}")
 
-col1, col2 = st.columns(2)
+# Pain location
+body_part = get_form_data('body_part', 'Not specified')
+specific_part = get_form_data('specific_part')
+location_line = f"{body_part}"
+if specific_part:
+    location_line += f" - {specific_part}"
+location_line += f" ({get_form_data('pain_side', 'Not specified')})"
+summary_parts.append(f"**Location:** {location_line}")
 
-with col1:
-    st.markdown(f"""
-    <div class="symptom-card">
-        <h4>Affected Area</h4>
-        <p><strong>{get_form_data('body_part', 'Not specified')}</strong></p>
-        {f"<p>Specific: {get_form_data('specific_part')}</p>" if get_form_data('specific_part') else ""}
-        <p><strong>Side:</strong> {get_form_data('pain_side', 'Not specified')}</p>
-        
-        <h4>Pain Character</h4>
-        <p>{', '.join(get_form_data('pain_types', [])) if get_form_data('pain_types') else 'Not specified'}</p>
-        
-        <h4>Severity</h4>
-        <p><strong>{get_form_data('pain_severity', '?')}/10</strong></p>
-        
-        <h4>Progression</h4>
-        <p>{get_form_data('pain_progression', 'Not specified')}</p>
-    </div>
-    """, unsafe_allow_html=True)
+# Pain character & severity
+pain_types = get_form_data('pain_types', [])
+pain_line = ', '.join(pain_types) if pain_types else 'Not specified'
+pain_line += f" | Severity: {get_form_data('pain_severity', '?')}/10"
+progression = get_form_data('pain_progression')
+if progression:
+    pain_line += f" | {progression}"
+summary_parts.append(f"**Pain:** {pain_line}")
 
-with col2:
-    st.markdown(f"""
-    <div class="symptom-card">
-        <h4>Onset & Timing</h4>
-        <p>{get_form_data('pain_duration', 'Not specified')}</p>
-        <p><em>{', '.join(get_form_data('pain_occurrence', [])) if get_form_data('pain_occurrence') else 'Not specified'}</em></p>
-        
-        <h4>Activity Context</h4>
-        <p>{get_form_data('activity_context', 'Not specified')}</p>
-        {f"<p><em>{get_form_data('activity_description')}</em></p>" if get_form_data('activity_description') else ""}
-        
-        <h4>Functional Impact</h4>
-        <p>{get_form_data('functional_impact', 'Not specified')}</p>
-    </div>
-    """, unsafe_allow_html=True)
+# Timing
+timing_line = f"{get_form_data('pain_duration', 'Not specified')}"
+occurrence = get_form_data('pain_occurrence', [])
+if occurrence:
+    timing_line += f" | Occurs: {', '.join(occurrence)}"
+summary_parts.append(f"**Timing:** {timing_line}")
 
-# Pain Modifiers & Triggers Section (NEW)
-col3, col4 = st.columns(2)
+# Activity & triggers
+activity = get_form_data('activity_context', 'Not specified')
+activity_desc = get_form_data('activity_description')
+if activity_desc:
+    activity += f" - {activity_desc[:100]}..." if len(activity_desc) > 100 else f" - {activity_desc}"
+summary_parts.append(f"**Activity:** {activity}")
 
-with col3:
-    pain_worse = get_form_data('pain_worse_with', [])
-    if pain_worse:
-        st.markdown(f"""
-        <div class="symptom-card">
-            <h4>⬆️ Makes Pain Worse</h4>
-            <p>{', '.join(pain_worse)}</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-with col4:
-    pain_better = get_form_data('pain_better_with', [])
-    if pain_better:
-        st.markdown(f"""
-        <div class="symptom-card">
-            <h4>⬇️ Makes Pain Better</h4>
-            <p>{', '.join(pain_better)}</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-# Movement Triggers (NEW)
 movement_triggers = get_form_data('movement_triggers', [])
 if movement_triggers:
-    st.markdown(f"""
-    <div class="symptom-card">
-        <h4>🎯 Specific Movement Triggers</h4>
-        <p>{', '.join(movement_triggers)}</p>
-    </div>
-    """, unsafe_allow_html=True)
+    summary_parts.append(f"**Triggers:** {', '.join(movement_triggers)}")
+
+# Pain modifiers
+pain_worse = get_form_data('pain_worse_with', [])
+pain_better = get_form_data('pain_better_with', [])
+if pain_worse:
+    summary_parts.append(f"**⬆️ Worse with:** {', '.join(pain_worse)}")
+if pain_better:
+    summary_parts.append(f"**⬇️ Better with:** {', '.join(pain_better)}")
+
+# Impact
+impact = get_form_data('functional_impact', 'Not specified')
+summary_parts.append(f"**Impact:** {impact}")
+
+# Generate the consolidated summary
+st.markdown(f"""
+<div class="symptom-card">
+    <p>{'</p><p>'.join(summary_parts)}</p>
+</div>
+""", unsafe_allow_html=True)
 
 # Additional Details - ALL written inputs
 st.markdown("### 📝 Additional Details")
