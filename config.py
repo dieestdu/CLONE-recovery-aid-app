@@ -35,11 +35,11 @@ class Config:
     GENDERS = ["Male", "Female"]
     
     PRIMARY_EXERCISE_TYPES = [
-        "No training",
         "General fitness",
         "Strength training (powerlifting, bodybuilding)",
         "Endurance sports (running, cycling, swimming)",
         "Sport-specific training (tennis, football, basketball, etc.)",
+        "No training",
         "Other"
     ]
     

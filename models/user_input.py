@@ -13,7 +13,7 @@ class UserSymptoms(BaseModel):
     # Screen 1: User Profile (Demographics & Training History)
     name: Optional[str] = Field(None, description="User's name for personalization")
     gender: str = Field(..., description="User's gender")
-    age: int = Field(..., ge=10, le=120, description="User's age")
+    age: int = Field(..., ge=13, le=120, description="User's age")
     primary_exercise: str = Field(..., description="Primary form of exercise/training")
     training_years: str = Field(..., description="Years of training experience")
     weekly_frequency: str = Field(..., description="Training frequency per week")
@@ -67,8 +67,8 @@ class UserSymptoms(BaseModel):
     @classmethod
     def validate_age(cls, v):
         """Ensure age is reasonable."""
-        if not 10 <= v <= 120:
-            raise ValueError('Age must be between 10 and 120')
+        if not 13 <= v <= 120:
+            raise ValueError('Age must be between 13 and 120')
         return v
     
     def has_red_flags(self) -> bool:
