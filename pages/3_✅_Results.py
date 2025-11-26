@@ -27,6 +27,13 @@ st.set_page_config(
 # Initialize session
 initialize_session_state()
 
+# Scroll to top on page load
+st.markdown("""
+<script>
+    window.parent.document.querySelector('section.main').scrollTo(0, 0);
+</script>
+""", unsafe_allow_html=True)
+
 # Custom CSS
 st.markdown("""
 <style>
