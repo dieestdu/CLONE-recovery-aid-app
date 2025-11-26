@@ -167,25 +167,25 @@ elif current_step == 2:
     
     # Specific area (conditional based on body part)
     specific_part = None
-    if "Knee" in body_part:
+    if body_part == "Knee":
         specific_part = st.selectbox(
             "Specify the area:",
             ["Front", "Behind", "Inner side", "Outer side", "Kneecap"],
             key="specific_knee"
         )
-    elif "Shoulder" in body_part:
+    elif body_part == "Shoulder":
         specific_part = st.selectbox(
             "Specify the area:",
             ["Front", "Top", "Back", "Rotator cuff area"],
             key="specific_shoulder"
         )
-    elif "Hip" in body_part:
+    elif "Hip" in body_part or "Groin" in body_part:
         specific_part = st.selectbox(
             "Specify the area:",
             ["Front (hip flexor)", "Side", "Back (glutes)", "Groin"],
             key="specific_hip"
         )
-    elif "Elbow" in body_part:
+    elif body_part == "Elbow":
         specific_part = st.selectbox(
             "Specify the area:",
             ["Inner side", "Outer side", "Back (tricep)", "Front (bicep)"],
@@ -203,17 +203,41 @@ elif current_step == 2:
             ["Quadriceps", "Hamstrings", "IT Band", "Adductors", "Abductors"],
             key="specific_thigh"
         )
-    elif "Lower Leg" in body_part:
+    elif "Lower Leg" in body_part or "Calf" in body_part or "Shin" in body_part:
         specific_part = st.selectbox(
             "Specify the area:",
             ["Calf", "Shin"],
             key="specific_leg"
         )
-    elif "Foot" in body_part:
+    elif "Foot" in body_part or "Ankle" in body_part:
         specific_part = st.selectbox(
             "Specify the area:",
             ["Heel", "Arch", "Ball of foot", "Toes", "Ankle"],
             key="specific_foot"
+        )
+    elif "Arm" in body_part:
+        specific_part = st.selectbox(
+            "Specify the area:",
+            ["Biceps", "Triceps", "Forearm"],
+            key="specific_arm"
+        )
+    elif "Hand" in body_part or "Wrist" in body_part:
+        specific_part = st.selectbox(
+            "Specify the area:",
+            ["Wrist", "Palm", "Fingers", "Thumb"],
+            key="specific_hand"
+        )
+    elif "Upper Back" in body_part:
+        specific_part = st.selectbox(
+            "Specify the area:",
+            ["Traps", "Between shoulder blades", "Lats", "Scapulae"],
+            key="specific_upper_back"
+        )
+    elif "Neck" in body_part or "Head" in body_part:
+        specific_part = st.selectbox(
+            "Specify the area:",
+            ["Neck (front)", "Neck (back)", "Neck (side)", "Base of skull"],
+            key="specific_neck"
         )
     
     update_form_data("specific_part", specific_part)
@@ -248,6 +272,38 @@ elif current_step == 2:
             key="clicking_pain"
         )
         update_form_data("clicking_with_pain", clicking_with_pain)
+    
+    st.markdown("---")
+    
+    # ADAPTIVE Movement Triggers based on body part (MOVED from Screen 4)
+    # Determine which trigger list to show based on body part
+    movement_trigger_options = []
+    trigger_category = ""
+    
+    # Check body part categorization
+    if body_part in ["Knee", "Hip & Groin", "Thigh (Quadriceps, Hamstrings, IT Band, Adductors, Abductors)", "Glutes", "Lower Leg (Calf, Shin)", "Foot & Ankle (Achilles, Heel, Arch)"]:
+        movement_trigger_options = Config.LOWER_BODY_TRIGGERS
+        trigger_category = "lower body"
+    elif body_part in ["Shoulder", "Arm (Biceps, Triceps, Forearm)", "Elbow", "Hand & Wrist", "Upper Back (Traps, Scapulae, Lats)"]:
+        movement_trigger_options = Config.UPPER_BODY_TRIGGERS
+        trigger_category = "upper body"
+    elif body_part in ["Lower Back (Center, Left, Right, All Low Back)", "Head & Neck"]:
+        movement_trigger_options = Config.SPINE_TRIGGERS
+        trigger_category = "spine/back"
+    else:
+        # Default to combined
+        movement_trigger_options = Config.LOWER_BODY_TRIGGERS + Config.UPPER_BODY_TRIGGERS
+        trigger_category = "general"
+    
+    if movement_trigger_options:
+        movement_triggers = st.multiselect(
+            f"**Which {trigger_category} movements specifically cause pain?** (Select all that apply)",
+            options=movement_trigger_options,
+            default=get_form_data("movement_triggers", []),
+            key="movement_triggers_select",
+            help="Select the specific movements that reproduce or worsen your pain"
+        )
+        update_form_data("movement_triggers", movement_triggers)
 
 # =============================================================================
 # SCREEN 3: PAIN DETAILS & MODIFIERS (ENHANCED)
@@ -316,6 +372,15 @@ elif current_step == 3:
     )
     update_form_data("pain_worse_with", pain_worse_with)
     
+    # Other - worse with
+    if "Other" in pain_worse_with:
+        other_worse = st.text_input(
+            "Please specify what makes it worse:",
+            value=get_form_data("other_pain_worse", ""),
+            key="other_pain_worse_text"
+        )
+        update_form_data("other_pain_worse", other_worse)
+    
     # Pain modifiers - What makes it better (NEW)
     pain_better_with = st.multiselect(
         "**What makes the pain feel better?** (Select all that apply)",
@@ -324,6 +389,15 @@ elif current_step == 3:
         key="pain_better_select"
     )
     update_form_data("pain_better_with", pain_better_with)
+    
+    # Other - better with
+    if "Other" in pain_better_with:
+        other_better = st.text_input(
+            "Please specify what makes it better:",
+            value=get_form_data("other_pain_better", ""),
+            key="other_pain_better_text"
+        )
+        update_form_data("other_pain_better", other_better)
     
     # Pain progression (NEW)
     pain_progression = st.radio(
@@ -350,6 +424,15 @@ elif current_step == 4:
     )
     update_form_data("activity_context", activity_context)
     
+    # Other activity
+    if activity_context == "Other":
+        other_activity = st.text_input(
+            "Please specify the activity:",
+            value=get_form_data("other_activity", ""),
+            key="other_activity_text"
+        )
+        update_form_data("other_activity", other_activity)
+    
     # Detailed description
     activity_description = st.text_area(
         "**Describe the specific movement or situation:**",
@@ -360,37 +443,6 @@ elif current_step == 4:
         key="activity_description_text"
     )
     update_form_data("activity_description", activity_description)
-    
-    st.markdown("---")
-    
-    # ADAPTIVE Movement Triggers based on body part (NEW)
-    body_part = get_form_data("body_part")
-    
-    # Determine which trigger list to show
-    movement_trigger_options = []
-    if body_part in Config.LOWER_BODY_PARTS:
-        movement_trigger_options = Config.LOWER_BODY_TRIGGERS
-        trigger_category = "lower body"
-    elif body_part in Config.UPPER_BODY_PARTS:
-        movement_trigger_options = Config.UPPER_BODY_TRIGGERS
-        trigger_category = "upper body"
-    elif body_part in Config.SPINE_PARTS:
-        movement_trigger_options = Config.SPINE_TRIGGERS
-        trigger_category = "spine/back"
-    else:
-        # Default to general activities
-        movement_trigger_options = Config.LOWER_BODY_TRIGGERS + Config.UPPER_BODY_TRIGGERS
-        trigger_category = "general"
-    
-    if movement_trigger_options:
-        movement_triggers = st.multiselect(
-            f"**Which {trigger_category} movements specifically cause pain?** (Select all that apply)",
-            options=movement_trigger_options,
-            default=get_form_data("movement_triggers", []),
-            key="movement_triggers_select",
-            help="Select the specific movements that reproduce or worsen your pain"
-        )
-        update_form_data("movement_triggers", movement_triggers)
 
 # =============================================================================
 # SCREEN 5: RELIEF & IMPACT
@@ -402,11 +454,20 @@ elif current_step == 5:
     # Relief methods tried
     relief_methods = st.multiselect(
         "**What have you tried to relieve the pain?** (Select all that apply)",
-        options=Config.RELIEF_METHODS,
+        options=Config.RELIEF_METHODS + ["Other"],
         default=get_form_data("relief_methods", []),
         key="relief_methods_select"
     )
     update_form_data("relief_methods", relief_methods)
+    
+    # Other relief method
+    if "Other" in relief_methods:
+        other_relief = st.text_input(
+            "Please specify other methods tried:",
+            value=get_form_data("other_relief", ""),
+            key="other_relief_text"
+        )
+        update_form_data("other_relief", other_relief)
     
     # Effectiveness (if methods tried)
     if relief_methods:
