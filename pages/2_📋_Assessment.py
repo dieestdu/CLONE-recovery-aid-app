@@ -121,23 +121,28 @@ if current_step == 1:
         )
         update_form_data("other_exercise", other_exercise)
     
-    # Training years
-    training_years = st.selectbox(
-        "**How long have you been training?** *",
-        options=Config.TRAINING_YEARS,
-        index=Config.TRAINING_YEARS.index(get_form_data("training_years")) if get_form_data("training_years") else 0,
-        key="training_years_select"
-    )
-    update_form_data("training_years", training_years)
-    
-    # Weekly frequency
-    weekly_frequency = st.selectbox(
-        "**How many times per week do you typically train?** *",
-        options=Config.WEEKLY_FREQUENCY,
-        index=Config.WEEKLY_FREQUENCY.index(get_form_data("weekly_frequency")) if get_form_data("weekly_frequency") else 0,
-        key="weekly_frequency_select"
-    )
-    update_form_data("weekly_frequency", weekly_frequency)
+    # Training years (hidden if "No training" selected)
+    if primary_exercise != "No training":
+        training_years = st.selectbox(
+            "**How long have you been training?** *",
+            options=Config.TRAINING_YEARS,
+            index=Config.TRAINING_YEARS.index(get_form_data("training_years")) if get_form_data("training_years") else 0,
+            key="training_years_select"
+        )
+        update_form_data("training_years", training_years)
+        
+        # Weekly frequency (hidden if "No training" selected)
+        weekly_frequency = st.selectbox(
+            "**How many times per week do you typically train?** *",
+            options=Config.WEEKLY_FREQUENCY,
+            index=Config.WEEKLY_FREQUENCY.index(get_form_data("weekly_frequency")) if get_form_data("weekly_frequency") else 0,
+            key="weekly_frequency_select"
+        )
+        update_form_data("weekly_frequency", weekly_frequency)
+    else:
+        # Clear these fields if "No training" is selected
+        update_form_data("training_years", "N/A")
+        update_form_data("weekly_frequency", "N/A")
     
     # Help section
     with st.expander("ℹ️ Why we ask"):
@@ -206,7 +211,7 @@ elif current_step == 2:
     elif "Lower Leg" in body_part or "Calf" in body_part or "Shin" in body_part:
         specific_part = st.selectbox(
             "Specify the area:",
-            ["Calf", "Shin"],
+            ["Calf", "Shin", "Achilles"],
             key="specific_leg"
         )
     elif "Foot" in body_part or "Ankle" in body_part:
